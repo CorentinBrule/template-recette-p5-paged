@@ -7,6 +7,7 @@ var bbox;
 var angle = 0;
 var dia = 200;
 var distan = 10;
+var taille;
 
 function setup() {
     // récupère le body 
@@ -20,20 +21,17 @@ function setup() {
     x = width/2;
     y = height/2;
     angleMode(DEGREES)
+    taille = min(width,height)
 }
 
 function draw() {
     x = width/2 + cos(angle) * distan;
-    y = height/2 +  sin(angle) * distan;
+    y = height-height/2 +  sin(angle) * distan;
    
     fill("white")
     stroke("red")
-    triangle(x, y, x+10, y-20,x-10, y-20)
+    triangle(x, y, x+20, y-40,x-20, y-40)
 
-    angle = angle + map(distan, 0 , width,10,1)
-    distan = distan +map(frameCount,0,10000,0.5,10)
-
-    if(distan > dist(width/2,height/2,width,0)){
-        noLoop()
-    }
+    angle = angle +1+ map(distan,0,taille/6,2,0) // ralentissement et demi-tours après 6 tours puis acceleration
+    distan = map(frameCount,0,360*12,10,taille/2) // 12 tours pour arriver au bout
 }
