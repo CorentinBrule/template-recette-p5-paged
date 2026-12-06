@@ -13,8 +13,13 @@ let global_script_count = 0
 
 let splits = []
 
-let pageWidth = 1165
-let pageHeight = 1654
+let pageWidth = 1165;
+let pageHeight = 1654;
+
+let sketches = [];
+let totalSketches = 0; 
+
+let completedSketches = 0;
 
 /*config Paged*/
 if (window.location.search.includes("print")) {
@@ -59,58 +64,26 @@ if (window.location.search.includes("print")) {
         }
 
         afterRendered(pages) {
+            console.log("render")
             for (const page of pages) {
                 setTimeout(function () {
                     p5ing(page.element)
                 }, 1000);
             }
+            
         }
 
         /* génère l'interface d'impression */
         afterPreview(pages) {
+            console.log("preview")
             if (window.location.search.includes("cover")) {
                 document.body.innerHTML += '<link rel="stylesheet" href="assets/printcover.css" />';
             }
-
-            printInterface(pages);
+            
             // console.log(splits)
             setTimeout(function () {
-                const nav = document.createElement("nav");
-                nav.className = "print_interface process_interface";
-                nav.style.position = "fixed"
-
-                document.body.appendChild(nav)
-                // link label to checkbox
-                pages.forEach((page) => {
-                    const checkbox = page.element.querySelector("label input[type='checkbox']")
-                    if (checkbox) {
-                        checkbox.id = "btn-" + checkbox.parentNode.parentNode.parentNode.id
-                        const label = document.createElement("label")
-                        label.setAttribute("for", checkbox.id);
-                        const sketchWrapper = checkbox.parentNode.parentNode.parentNode
-                        label.textContent = sketchWrapper.id;
-                        if(checkbox.parentNode.parentNode.dataset["lazy"] == "true"){
-                            label.classList.add("label-lazy")
-                        }
-                        nav.appendChild(label);
-                        // prevent default to avoid scroll to checkbox
-                        label.addEventListener("click",(e)=>{
-                            e.preventDefault();
-                            const btn = document.getElementById(e.currentTarget.getAttribute("for"))
-                            btn.click();
-                            // update label state
-                            btn.parentNode.parentNode.dataset["force"] = true;
-                            label.classList.remove("label-lazy")
-                            // document.getElementById(e.currentTarget.getAttribute("for")).parentNode.parentNode.dataset["play"] = document.getElementById(e.currentTarget.getAttribute("for")).checked;
-                            e.currentTarget.classList.toggle("label-checked",btn.checked)
-                        })
-
-                        checkbox.addEventListener("click",(e)=>{
-                            label.classList.toggle("label-checked",e.currentTarget.checked)
-                        })
-                    }
-                });
-
+                printInterface(pages);
+                // ici
                 console.log(splits)
                 for (const split of splits) {
                     const canvas = document.getElementById(split.targets[0]).querySelector("canvas");
@@ -140,7 +113,9 @@ if (window.location.search.includes("print")) {
     Paged.registerHandlers(MyHandler);
     window.PagedPolyfill.preview();
 } else {
-    printInterface()
+    // sketches = document.querySelectorAll("code[data-p5sketch]");
+    // totalSketches = sketches.length;
+    //printInterface()
     p5ing(document)
 }
 
@@ -152,7 +127,60 @@ if (window.location.search.includes("cover")) {
     document.body.classList.add("printcover");
 }
 
-function printInterface(pages = null) {
+function onSketchComplete(){
+    completedSketches++;
+    console.log(completedSketches)  
+    console.log(totalSketches);
+    
+    if(completedSketches === totalSketches){
+        console.log("!!!!!!!!!!!!!! DONE !!!!!!!!!!!!!")
+        onAllSketchesComplete()
+    }
+}
+
+function onAllSketchesComplete(){
+    interface();
+    const nav = document.createElement("nav");
+    nav.className = "print_interface process_interface";
+    nav.style.position = "fixed"
+
+    document.body.appendChild(nav)
+    pages = document.querySelectorAll(".pagedjs_page_content")
+    // link label to checkbox
+    pages.forEach((page) => {
+        console.log(page)
+        const checkbox = page.querySelector("label input[type='checkbox']")
+        if (checkbox) {
+            checkbox.id = "btn-" + checkbox.parentNode.parentNode.parentNode.id
+            const label = document.createElement("label")
+            label.setAttribute("for", checkbox.id);
+            const sketchWrapper = checkbox.parentNode.parentNode.parentNode
+            label.textContent = sketchWrapper.id;
+            if(checkbox.parentNode.parentNode.dataset["lazy"] == "true"){
+                label.classList.add("label-lazy")
+            }
+            nav.appendChild(label);
+            // prevent default to avoid scroll to checkbox
+            label.addEventListener("click",(e)=>{
+                e.preventDefault();
+                const btn = document.getElementById(e.currentTarget.getAttribute("for"))
+                btn.click();
+                // update label state
+                btn.parentNode.parentNode.dataset["force"] = true;
+                label.classList.remove("label-lazy")
+                // document.getElementById(e.currentTarget.getAttribute("for")).parentNode.parentNode.dataset["play"] = document.getElementById(e.currentTarget.getAttribute("for")).checked;
+                e.currentTarget.classList.toggle("label-checked",btn.checked)
+            })
+
+            checkbox.addEventListener("click",(e)=>{
+                label.classList.toggle("label-checked",e.currentTarget.checked)
+            })
+        }
+    });
+}
+
+function interface(){
+    console.log("allo ? ")
     var interface = document.createElement("nav");
     interface.style.position = "fixed"
     interface.className = "print_interface";
@@ -188,15 +216,19 @@ function printInterface(pages = null) {
             element.className = "current";
         }
     });
-    
-    if (pages) {
-        var nbpage = document.createElement("p");
-        nbpage.textContent = "pages: " + (pages.length)
-        var nbfeuille = document.createElement("p");
-        nbfeuille.textContent = "feuilles: " + (pages.length - 4) / 4
-        interface.appendChild(nbpage);
-        interface.appendChild(nbfeuille);
-    }
+    document.body.appendChild(interface);
+
+} 
+
+function printInterface(pages) {
+    var interface = document.querySelector(".print_interface")
+    var nbpage = document.createElement("p");
+    nbpage.textContent = "pages: " + (pages.length)
+    var nbfeuille = document.createElement("p");
+    nbfeuille.textContent = "feuilles: " + (pages.length - 4) / 4
+    interface.appendChild(nbpage);
+    interface.appendChild(nbfeuille);
+
     var isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
     if (isSafari) {
         var alert = document.createElement("p");
@@ -206,7 +238,6 @@ function printInterface(pages = null) {
         interface.appendChild(alert);
         interface.setAttribute("style", "position:fixed!important;");
     }
-    document.body.appendChild(interface);
 }
 
 function p5ing(pageElement) {
@@ -223,6 +254,8 @@ function p5ing(pageElement) {
         }
         /* si data-p5sketch avec source ext */
         if (typeof codeDiv.dataset.p5sketch !== '') {
+            sketches.push(codeDiv)
+            totalSketches++;
             getCode(codeDiv);
         } else {
             if (codeDiv.innerText.length > 0) {
@@ -273,7 +306,6 @@ function check_sketches_visibility(buttons) {
         if (label){
             label.classList.toggle("label-checked", button.querySelector("input").checked)
         }
-        
 
     }
     
@@ -354,7 +386,7 @@ function wrapCode(code, target, lazy, config = "", printWidth = "", printHeight 
     // lazy/button play/pause
     code = "let PLAYPAUSE = true;let BUTTON;\n" + config + code;
     let lazy_code = lazy === true ? 'wp5.playpause();' : 'BUTTON.attribute("data-play",true);';
-    code = code.replace(/function( *)setup( *)\((.*)\)( *){/g, 'function setup(){ p5.disableFriendlyErrors = true;BUTTON = createCheckbox("",' + !lazy + ');BUTTON.changed(wp5.playpause);BUTTON.addClass("toggle_switch");BUTTON.addClass("p5_play_pause");' + lazy_code + 'BUTTON.attribute("data-lazy",' + lazy + ');')
+    code = code.replace(/function( *)setup( *)\((.*)\)( *){/g, 'function setup(){ p5.disableFriendlyErrors = true;BUTTON = createCheckbox("",' + !lazy + ');BUTTON.changed(wp5.playpause);BUTTON.addClass("toggle_switch");BUTTON.addClass("p5_play_pause");' + lazy_code + 'BUTTON.attribute("data-lazy",' + lazy + ');onSketchComplete();')
 
     if (printWidth) {
         code = code.replace(/createCanvas\((.+?),(.+?)(,.+?)?\)/g, "createCanvas(" + printWidth + ",$2$3)")

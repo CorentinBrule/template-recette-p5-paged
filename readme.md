@@ -1,5 +1,9 @@
 # dirty P5js instance wrapper for Paged.js' CSS2print template
 
+pseudo callback branch:
+- le hook paged afterPreview a lieu bien avant l'execution des sketch P5
+- les copyCanvas sont très instables car dépendant de la synchro des deux
+
 ## fr:
 
 Ce template permet de réunir plusieurs sketches P5.js dans une seule page web imprimable sans les avoir écrit en mode [instancié](https://p5js.org/examples/advanced-canvas-rendering-multiple-canvases/) (placer chaque sketch dans une variable et y appeler explicitement la bibliothèque à chaque usage de ses méthodes et propriétés).
