@@ -57,20 +57,11 @@ if (window.location.search.includes("print")) {
 
         finalizePage(pageElement, page, breakToken) {
             /* converti les scripts p5 et intègre le code dans les recettes avant la mise en livre */
-            //  setTimeout(function(){
-            // p5ing(pageElement);
-            // }, 1000);
-
+            p5ing(pageElement);
         }
 
         afterRendered(pages) {
-            console.log("render")
-            for (const page of pages) {
-                setTimeout(function () {
-                    p5ing(page.element)
-                }, 1000);
-            }
-            
+            console.log("render");
         }
 
         /* génère l'interface d'impression */
@@ -80,28 +71,24 @@ if (window.location.search.includes("print")) {
                 document.body.innerHTML += '<link rel="stylesheet" href="assets/printcover.css" />';
             }
             
-            // console.log(splits)
-            setTimeout(function () {
-                printInterface(pages);
-                // ici
-                console.log(splits)
-                for (const split of splits) {
-                    const canvas = document.getElementById(split.targets[0]).querySelector("canvas");
-                    canvas.dataset["origin"] = split["origin"].dataset["p5sketch"];
-                    for (const target of split.targets) {
-                        let wrapper = document.getElementById(target);
-                        wrapper.classList.add("wrappersplit");
-                        if (target !== split.targets[0]) {
-                            console.log(target)
-                            let copy = copyCanvas(canvas);
-                            wrapper.appendChild(copy);
-                            setInterval(() => {
-                                copy.getContext('2d').drawImage(canvas, 0, 0);
-                            }, 16);
-                        }
+            console.log(splits)
+            printInterface(pages);
+            for (const split of splits) {
+                const canvas = document.getElementById(split.targets[0]).querySelector("canvas");
+                canvas.dataset["origin"] = split["origin"].dataset["p5sketch"];
+                for (const target of split.targets) {
+                    let wrapper = document.getElementById(target);
+                    wrapper.classList.add("wrappersplit");
+                    if (target !== split.targets[0]) {
+                        console.log(target)
+                        let copy = copyCanvas(canvas);
+                        wrapper.appendChild(copy);
+                        setInterval(() => {
+                            copy.getContext('2d').drawImage(canvas, 0, 0);
+                        }, 16);
                     }
                 }
-            }, 2000);
+            }
             function copyCanvas(original) {
                 var copy;
                 copy = original.cloneNode();  // Copy the canvas dimensions.
@@ -113,9 +100,6 @@ if (window.location.search.includes("print")) {
     Paged.registerHandlers(MyHandler);
     window.PagedPolyfill.preview();
 } else {
-    // sketches = document.querySelectorAll("code[data-p5sketch]");
-    // totalSketches = sketches.length;
-    //printInterface()
     p5ing(document)
 }
 
@@ -148,7 +132,6 @@ function onAllSketchesComplete(){
     pages = document.querySelectorAll(".pagedjs_page_content")
     // link label to checkbox
     pages.forEach((page) => {
-        console.log(page)
         const checkbox = page.querySelector("label input[type='checkbox']")
         if (checkbox) {
             checkbox.id = "btn-" + checkbox.parentNode.parentNode.parentNode.id
