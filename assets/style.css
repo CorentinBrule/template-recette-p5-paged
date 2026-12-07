@@ -94,6 +94,19 @@ h1 {
     margin-top: auto;
 }
 
+.only-firstpage{
+    display: none;
+}
+
+.firstPage{
+    .only-firstpage{
+        display: block;
+    }
+    .only-cover{
+        display: none;
+    }
+}
+
 h1,
 h2,
 h3 {

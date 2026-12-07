@@ -33,12 +33,12 @@ function draw() {
     y = y + vitesseY;
     
     // si la position du texte est trop en bas OU la position du texte est trop en haut ("OU" s'écrit "||")
-    if (y < 0 + bbox.h || y > height) {
+    if (y < 0 + bbox.h || y > height-10) {
         vitesseY = vitesseY * -1;
     }
 
     // Si la position du texte est trop à droite OU la position du texte est trop à gauche ("OU" s'écrit "||")
-    if (x + bbox.w > width || x < 0) {
+    if (x + bbox.w > width - 10 || x < 0) {
         vitesseX *= -1;
     }
     fill("white");

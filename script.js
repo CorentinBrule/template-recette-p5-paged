@@ -193,7 +193,7 @@ function printInterface(pages = null) {
         var nbpage = document.createElement("p");
         nbpage.textContent = "pages: " + (pages.length)
         var nbfeuille = document.createElement("p");
-        nbfeuille.textContent = "feuilles: " + (pages.length - 4) / 4
+        nbfeuille.textContent = "feuilles: " + (pages.length) / 4
         interface.appendChild(nbpage);
         interface.appendChild(nbfeuille);
     }

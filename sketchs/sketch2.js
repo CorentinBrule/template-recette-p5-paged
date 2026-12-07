@@ -35,10 +35,10 @@ class Lettre {
     bouger() {
         textSize(this.d)
         var bounds = textBounds(this.text, this.x, this.y); 
-        if (this.x > width - bounds.w/ 2 || this.x < bounds.w / 2) {
+        if (this.x > width - bounds.w/ 2 - 5 || this.x < bounds.w / 2 + 5) {
             this.vitesseX = this.vitesseX * -1;
         }
-        if (this.y > height - bounds.h / 2 || this.y < bounds.h / 2) {
+        if (this.y > height - bounds.h / 2 - 5 || this.y < bounds.h / 2) {
             this.vitesseY = this.vitesseY * -1;
         }
         this.x = this.x + this.vitesseX;
